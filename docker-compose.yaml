@@ -1,0 +1,35 @@
+version: "3.9"
+
+services: 
+ postgres:
+  image: postgres:16
+  container_name: todo_postgres
+  restart: always
+  environment:
+   POSTGRES_USER: postgres
+   POSTGRES_PASSWORD: misha
+   POSTGRES_DB: todo
+  ports:
+   - "5432:5432"
+  volumes:
+   - postgres_data:/var/lib/postgresql/data
+   - ./migrations:/docker-entrypoint-initdb.d
+  healthcheck:
+   test: ["CMD-SHELL", "pg_isready -U postgres"]
+   interval: 5s
+   retries: 5
+ api:
+  build: .
+  container_name: todo_api
+  restart: always
+  ports:
+   - "8080:8080"
+  depends_on:
+   postgres:
+    condition: service_healthy
+  environment:
+   DATABASE_URL: "host=postgres port=5432 user=postgres password=misha dbname=todo sslmode=disable"
+   JWT_SECRET: "b7f9e2c3a1d4g6h8j0k2l3m5n6p7q8r9"
+
+volumes:
+ postgres_data:
